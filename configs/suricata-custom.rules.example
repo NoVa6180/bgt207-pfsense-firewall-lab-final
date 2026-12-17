@@ -1,0 +1,15 @@
+# BGT207 pfSense Suricata Özel Kural (Custom Rules) Şablonu
+# Kullanım: pfSense WebGUI -> Services -> Suricata -> Interfaces -> Edit (DMZ) -> Rules -> Custom Rules
+# Not: SID numaraları yerel kurallar için >= 1000000 aralığında seçilmiştir.
+
+# 1) DMZ Web Sunucusuna (10.0.3.100) yönelik ICMP Ping / Keşif Tespiti
+alert icmp any any -> 10.0.3.100 any (msg:"BGT207 LAB: DMZ Sunucusuna ICMP Ping Tespiti"; itype:8; sid:1000001; rev:1; classtype:icmp-event;)
+
+# 2) Şüpheli User-Agent (Nmap Scripting Engine) ile HTTP Taraması Tespiti
+alert http any any -> 10.0.3.100 80 (msg:"BGT207 LAB: Supheli User-Agent (Nmap) ile HTTP Taramasi"; flow:established,to_server; http.user_agent; content:"Nmap"; nocase; sid:1000002; rev:1; classtype:web-application-attack;)
+
+# 3) DMZ Web Sunucusunda Hassas Dizin / Dosya Erişim Denemesi (/.env)
+alert http any any -> 10.0.3.100 80 (msg:"BGT207 LAB: DMZ Sunucusunda Hassas Dosya (.env) Erisim Denemesi"; flow:established,to_server; http.uri; content:"/.env"; nocase; sid:1000003; rev:1; classtype:web-application-attack;)
+
+# 4) TCP SYN Port Taraması Eşik Kontrolü (10 saniyede 15+ SYN paketi)
+alert tcp any any -> 10.0.3.100 any (msg:"BGT207 LAB: DMZ Sunucusuna Hizli TCP SYN Port Taramasi"; flags:S,12; threshold:type both, track by_src, count 15, seconds 10; sid:1000004; rev:1; classtype:attempted-recon;)

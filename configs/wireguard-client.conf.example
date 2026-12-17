@@ -1,0 +1,32 @@
+# BGT207 pfSense WireGuard Road-Warrior İstemci Konfigürasyon Şablonu
+# Kullanım: Köşeli parantezli (<...>) alanları kendi anahtar ve WAN IP bilgilerinizle doldurun.
+# Uyarı: Gerçek PrivateKey ve PresharedKey değerlerini asla Git reposuna eklemeyin!
+
+[Interface]
+# İstemci cihazda üretilen özel anahtar (Private Key)
+PrivateKey = <CLIENT_PRIVATE_KEY>
+
+# pfSense Peer tanımındaki Allowed IPs değeri ile birebir eşleşmelidir
+Address = 10.10.10.2/32
+
+# Tünel içi DNS (pfSense Unbound/DNS Resolver)
+DNS = 10.10.10.1
+
+[Peer]
+# pfSense -> VPN -> WireGuard -> Tunnels (tun_wg0) üzerindeki Public Key
+PublicKey = <PFSENSE_TUN_WG0_PUBLIC_KEY>
+
+# Opsiyonel ek güvenlik katmanı (pfSense Peer ayarında üretildiyse ekleyin)
+PresharedKey = <OPTIONAL_PRESHARED_KEY>
+
+# pfSense WAN IP adresi (veya VirtualBox port yönlendirme adresi) ve dinleme portu
+Endpoint = <PFSENSE_WAN_IP>:51820
+
+# Split-Tunnel: Yalnızca pfSense LAN, DMZ ve WireGuard ağlarını tünele yönlendirir
+AllowedIPs = 10.0.2.0/24, 10.0.3.0/24, 10.10.10.0/24
+
+# Full-Tunnel için yukarıdaki satırı kapatıp aşağıdakini açın (pfSense Outbound NAT gerektirir):
+# AllowedIPs = 0.0.0.0/0
+
+# NAT arkasındaki istemciler için bağlantıyı canlı tutar
+PersistentKeepalive = 25

@@ -1,0 +1,13 @@
+RuleOrder,Interface,Action,Protocol,Source,Destination,DestPort,NATTarget,Log,Description
+1,WAN,Block,IPv4 *,RFC1918_Networks,WAN net,*,None,Yes,Block private RFC1918 networks on WAN (anti-spoofing)
+2,WAN,Pass,IPv4 TCP,*,DMZ_Web_Server (10.0.3.100),80,WAN:8080 -> 10.0.3.100:80,Yes,Associated filter rule for Port Forward to DMZ HTTP server
+3,WAN,Pass,IPv4 UDP,*,WAN address,51820,None,Yes,Allow inbound WireGuard VPN handshake
+4,LAN,Pass,IPv4 TCP,Admin_Workstation,LAN address,443,None,No,Allow pfSense WebGUI management access (Anti-Lockout)
+5,LAN,Pass,IPv4 TCP,Admin_Workstation,DMZ_Web_Server (10.0.3.100),80,None,Yes,Allow authorized LAN admin to access DMZ HTTP service
+6,LAN,Block,IPv4 *,LAN net,DMZ net,*,None,Yes,Block and log unauthorized LAN to DMZ traffic
+7,LAN,Pass,IPv4 *,LAN net,*,*,Outbound NAT (WAN),No,Default allow LAN to WAN internet access
+8,DMZ,Pass,IPv4 TCP/UDP,DMZ net,DMZ address,53,None,No,Allow local DNS queries from DMZ to pfSense
+9,DMZ,Block,IPv4 *,DMZ net,RFC1918_Networks,*,None,Yes,Isolate DMZ from LAN and all internal RFC1918 subnets
+10,DMZ,Pass,IPv4 TCP,DMZ_Web_Server (10.0.3.100),*,"80,443",Outbound NAT (WAN),No,Allow outbound HTTP/HTTPS from DMZ for package updates
+11,WG0,Pass,IPv4 TCP,WG0 net (10.10.10.0/24),DMZ_Web_Server (10.0.3.100),80,None,Yes,Allow WireGuard clients to access DMZ HTTP server
+12,WG0,Pass,IPv4 *,WG0 net (10.10.10.0/24),LAN net (10.0.2.0/24),*,None,Yes,Allow WireGuard clients to access LAN subnet
